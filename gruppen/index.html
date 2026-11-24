@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gruppen">
+<title>Gruppen</title>
+<style>
+:root {
+  --bg: #f4f5f8; --karte: #ffffff; --ink: #1d2433; --mute: #6b7385; --linie: #dde1ea;
+  --akzent: #2e5bd8; --akzent-ink: #ffffff; --weg: #c9ced8;
+  --t0: #2e5bd8; --t1: #d8442e; --t2: #1f9d6b; --t3: #b8860b; --t4: #8e44ad; --t5: #0e8fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171f; --karte: #1f2430; --ink: #eef1f7; --mute: #9aa3b5; --linie: #30374a;
+          --akzent: #6f93ff; --akzent-ink: #0d1220; --weg: #3a4152;
+          --t0: #6f93ff; --t1: #ff7a63; --t2: #4cd39b; --t3: #f0c04a; --t4: #c58af0; --t5: #4fd0e6; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 18px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; touch-action: manipulation; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 30px; margin: 4px 0 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 small { font-size: 18px; color: var(--mute); font-weight: 500; }
+h2 { font-size: 20px; margin: 22px 0 10px; color: var(--mute); font-weight: 600; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+.knopf { background: var(--akzent); color: var(--akzent-ink); border-radius: 14px; padding: 16px 24px;
+  font-weight: 700; min-height: 60px; }
+.knopf.zwei { background: var(--karte); color: var(--ink); border: 2px solid var(--linie); }
+.knopf.klein { min-height: 48px; padding: 10px 16px; font-weight: 600; }
+.knopf.gefahr { background: #c0392b; color: #fff; }
+.zeile { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.raster { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.klasse { background: var(--karte); border: 2px solid var(--linie); border-radius: 16px; padding: 18px;
+  min-height: 90px; display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; }
+.klasse span { color: var(--mute); font-size: 15px; font-weight: 500; display: block; }
+.klasse .bearb { background: transparent; font-size: 24px; padding: 10px; min-width: 52px; min-height: 52px; }
+.name { background: var(--karte); border: 2px solid var(--linie); border-radius: 12px; padding: 14px 10px;
+  min-height: 60px; font-size: 19px; font-weight: 600; text-align: center; }
+.name.weg { background: transparent; color: var(--weg); text-decoration: line-through; border-style: dashed; }
+.leiste { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0 6px; border-top: 1px solid var(--linie);
+  margin-top: 18px; }
+.modi { display: flex; border: 2px solid var(--linie); border-radius: 14px; overflow: hidden; flex-wrap: wrap; }
+.modi button { flex: 1; padding: 14px 16px; min-height: 56px; background: var(--karte); font-weight: 600; min-width: 150px; }
+.modi button.an { background: var(--akzent); color: var(--akzent-ink); }
+.stepper { display: flex; align-items: center; gap: 8px; background: var(--karte); border: 2px solid var(--linie);
+  border-radius: 14px; padding: 4px; }
+.stepper button { width: 56px; height: 52px; font-size: 28px; font-weight: 700; background: transparent; }
+.stepper b { min-width: 34px; text-align: center; font-size: 26px; }
+.gruppen { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.gruppe { background: var(--karte); border-radius: 18px; padding: 16px 18px; border: 2px solid var(--linie); }
+.gruppe h3 { margin: 0 0 10px; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.gruppe ul { margin: 0; padding: 0; list-style: none; font-size: 24px; font-weight: 600; }
+.gruppe li { padding: 5px 0; display: flex; align-items: center; gap: 10px; }
+.badge { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #fff;
+  font-weight: 800; font-size: 20px; flex: none; }
+.hinweis { background: var(--karte); border-left: 5px solid var(--t3); padding: 12px 16px; border-radius: 10px; margin: 12px 0; }
+textarea, input[type=text] { width: 100%; font: inherit; font-size: 20px; padding: 14px; border-radius: 12px;
+  border: 2px solid var(--linie); background: var(--karte); color: var(--ink); }
+textarea { min-height: 320px; }
+.leer { color: var(--mute); padding: 20px 0; }
+.fuss { margin-top: 40px; color: var(--mute); font-size: 15px; }
+.fuss button { background: transparent; text-decoration: underline; color: var(--mute); padding: 8px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script id="logik">
+// Reine Gruppenlogik – getestet mit test_logik.js
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function verteilen(liste, anzahl) {            // reihum → Größen unterscheiden sich höchstens um 1
+  const g = Array.from({length: Math.max(1, Math.min(anzahl, liste.length || 1))}, () => []);
+  liste.forEach((x, i) => g[i % g.length].push(x));
+  return g.filter(x => x.length);
+}
+function nachGroesse(namen, groesse) {         // Rest wird auf Gruppen verteilt, keine Mini-Restgruppe
+  return verteilen(mischen(namen), Math.max(1, Math.floor(namen.length / groesse)));
+}
+function nachAnzahl(namen, anzahl) {
+  return verteilen(mischen(namen), anzahl);
+}
+function buchstabe(i) { return String.fromCharCode(65 + i); }
+function puzzle(namen, themen, maxExperten) {
+  const m = mischen(namen);
+  const s = Math.max(1, Math.floor(m.length / themen));          // Stammgruppen
+  const stamm = Array.from({length: s}, () => []);
+  let k = 0;
+  for (let g = 0; g < s; g++)
+    for (let t = 0; t < themen && k < m.length; t++) stamm[g].push({name: m[k++], thema: t});
+  for (let r = 0; k < m.length; r++)                               // Rest: Doppelexperten, verschiedene Gruppen
+    stamm[r % s].push({name: m[k++], thema: r % themen});
+  const experten = [];
+  for (let t = 0; t < themen; t++) {
+    const mitglieder = stamm.flat().filter(x => x.thema === t).map(x => x.name);
+    if (!mitglieder.length) continue;
+    const teile = verteilen(mitglieder, Math.ceil(mitglieder.length / maxExperten));
+    teile.forEach((tm, i) => experten.push({thema: t,
+      titel: buchstabe(t) + (teile.length > 1 ? (i + 1) : ''), mitglieder: tm}));
+  }
+  const warnung = m.length < themen
+    ? `Nur ${m.length} anwesend – für ${themen} Themen zu wenige. Nicht jedes Thema ist besetzt.` : '';
+  return {stamm, experten, warnung};
+}
+</script>
+
+<script>
+const SCHLUESSEL = 'gruppen-v1';
+const MAX_EXPERTEN = 5;
+const leer = () => ({klassen: {}, modus: 'groesse', groesse: 3, anzahl: 5, themen: 4});
+let D = laden();
+let ansicht = {seite: 'start'};        // start | bearbeiten | anwesenheit | ergebnis | sichern
+let fehlen = new Set();
+let ergebnis = null, tab = 'stamm';
+
+function laden() {
+  try { return Object.assign(leer(), JSON.parse(localStorage.getItem(SCHLUESSEL)) || {}); }
+  catch (e) { return leer(); }
+}
+function speichern() {
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(D)); return true; }
+  catch (e) { alarm = 'Speichern nicht möglich (privates Fenster?). Die Liste gilt nur bis zum Schließen.'; return false; }
+}
+let alarm = '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const farbe = t => `var(--t${t % 6})`;
+const klassenNamen = () => Object.keys(D.klassen).sort((a, b) => a.localeCompare(b, 'de', {numeric: true}));
+const anwesend = () => (D.klassen[ansicht.klasse] || []).filter(n => !fehlen.has(n));
+
+function zeige(neu) { ansicht = neu; alarm = ''; render(); window.scrollTo(0, 0); }
+
+function render() {
+  const app = document.getElementById('app');
+  const a = ansicht;
+  let h = '';
+  if (a.seite === 'start') {
+    h += `<h1>Gruppen</h1>`;
+    const ks = klassenNamen();
+    h += ks.length ? `<div class="raster">` + ks.map(k => `
+      <div class="klasse" role="button" data-tun="waehlen" data-k="${esc(k)}">
+        <div>${esc(k)}<span>${D.klassen[k].length} Namen</span></div>
+        <button class="bearb" data-tun="bearbeiten" data-k="${esc(k)}" aria-label="${esc(k)} bearbeiten">✎</button>
+      </div>`).join('') + `</div>`
+      : `<p class="leer">Noch keine Klasse gespeichert. Lege die erste an – die Namen bleiben nur auf diesem Gerät.</p>`;
+    h += `<div class="zeile" style="margin-top:16px"><button class="knopf" data-tun="neu">+ Neue Klasse</button></div>`;
+    h += `<div class="fuss">Die Namen werden nur in diesem Browser gespeichert und nirgendwohin geschickt.
+      <button data-tun="sichern">Sichern / Wiederherstellen</button></div>`;
+  }
+  if (a.seite === 'bearbeiten') {
+    const alt = a.klasse || '';
+    h += `<h1>${alt ? 'Klasse bearbeiten' : 'Neue Klasse'}</h1>
+      <label>Name der Klasse<br><input type="text" id="kname" value="${esc(alt)}" placeholder="z. B. 6c" autocomplete="off"></label>
+      <h2>Namen – einer pro Zeile</h2>
+      <textarea id="knamen" placeholder="Ali&#10;Bea&#10;…">${esc((D.klassen[alt] || []).join('\n'))}</textarea>
+      ${alarm ? `<div class="hinweis">${esc(alarm)}</div>` : ''}
+      <div class="zeile" style="margin-top:14px">
+        <button class="knopf" data-tun="klasse-speichern">Speichern</button>
+        <button class="knopf zwei" data-tun="start">Abbrechen</button>
+        ${alt ? `<button class="knopf zwei" data-tun="loeschen">${a.sicher ? 'Wirklich löschen?' : 'Löschen'}</button>` : ''}
+      </div>`;
+  }
+  if (a.seite === 'anwesenheit') {
+    const alle = D.klassen[a.klasse] || [];
+    const n = anwesend().length;
+    h += `<h1>${esc(a.klasse)} <small>${n} von ${alle.length} da · Fehlende antippen</small></h1>
+      <div class="raster" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">` +
+      alle.map(nm => `<button class="name ${fehlen.has(nm) ? 'weg' : ''}" data-tun="fehlt" data-n="${esc(nm)}">${esc(nm)}</button>`).join('') +
+      `</div>
+      <div class="leiste">
+        <div class="modi">
+          ${[['groesse', 'Gruppengröße'], ['anzahl', 'Anzahl Gruppen'], ['puzzle', 'Gruppenpuzzle']].map(([m, t]) =>
+            `<button class="${D.modus === m ? 'an' : ''}" data-tun="modus" data-m="${m}">${t}</button>`).join('')}
+        </div>
+        <div class="zeile" style="margin-top:12px; justify-content:space-between">
+          ${stepper()}
+          <div class="zeile">
+            <button class="knopf zwei klein" data-tun="start">Zurück</button>
+            <button class="knopf zwei klein" data-tun="alle-da">Alle da</button>
+            <button class="knopf" data-tun="bilden" ${n ? '' : 'disabled'}>Gruppen bilden</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (a.seite === 'ergebnis') {
+    const e = ergebnis;
+    h += `<h1>${esc(a.klasse)} <small>${anwesend().length} anwesend · ${untertitel()}</small></h1>`;
+    if (e.warnung) h += `<div class="hinweis">${esc(e.warnung)}</div>`;
+    if (e.art === 'puzzle') {
+      h += `<div class="modi" style="margin-bottom:16px">
+        <button class="${tab === 'stamm' ? 'an' : ''}" data-tun="tab" data-t="stamm">Stammgruppen</button>
+        <button class="${tab === 'experten' ? 'an' : ''}" data-tun="tab" data-t="experten">Expertengruppen</button></div>`;
+      if (tab === 'stamm') h += `<div class="gruppen">` + e.stamm.map((g, i) => `<div class="gruppe">
+          <h3>Stammgruppe ${i + 1}</h3><ul>` + g.slice().sort((x, y) => x.thema - y.thema).map(x =>
+          `<li><span class="badge" style="background:${farbe(x.thema)}">${buchstabe(x.thema)}</span>${esc(x.name)}</li>`).join('') +
+          `</ul></div>`).join('') + `</div>`;
+      else h += `<div class="gruppen">` + e.experten.map(x => `<div class="gruppe" style="border-color:${farbe(x.thema)}">
+          <h3><span class="badge" style="background:${farbe(x.thema)}">${buchstabe(x.thema)}</span>Experten ${esc(x.titel)}</h3><ul>` +
+          x.mitglieder.map(nm => `<li>${esc(nm)}</li>`).join('') + `</ul></div>`).join('') + `</div>`;
+    } else {
+      h += `<div class="gruppen">` + e.gruppen.map((g, i) => `<div class="gruppe"><h3>Gruppe ${i + 1}</h3><ul>` +
+        g.map(nm => `<li>${esc(nm)}</li>`).join('') + `</ul></div>`).join('') + `</div>`;
+    }
+    h += `<div class="leiste zeile">
+      <button class="knopf" data-tun="bilden">Neu mischen</button>
+      <button class="knopf zwei" data-tun="anwesenheit">Zurück</button></div>`;
+  }
+  if (a.seite === 'sichern') {
+    h += `<h1>Sichern / Wiederherstellen</h1>
+      <p>Alle Klassenlisten als Text. Zum Sichern kopieren und z. B. in eine Notiz legen. Zum Wiederherstellen
+      den gesicherten Text einfügen und übernehmen – vorhandene Klassen gleichen Namens werden ersetzt.</p>
+      <textarea id="sicherung">${esc(JSON.stringify(D.klassen, null, 1))}</textarea>
+      ${alarm ? `<div class="hinweis">${esc(alarm)}</div>` : ''}
+      <div class="zeile" style="margin-top:14px">
+        <button class="knopf" data-tun="kopieren">Kopieren</button>
+        <button class="knopf zwei" data-tun="uebernehmen">Eingefügten Text übernehmen</button>
+        <button class="knopf zwei" data-tun="start">Zurück</button></div>`;
+  }
+  app.innerHTML = h;
+}
+
+function stepper() {
+  const [feld, text, min, max] = {groesse: ['groesse', 'Personen pro Gruppe', 2, 8],
+    anzahl: ['anzahl', 'Gruppen', 2, 12], puzzle: ['themen', 'Themen (A, B, C …)', 2, 6]}[D.modus];
+  return `<div class="zeile"><div class="stepper">
+    <button data-tun="minus" data-f="${feld}" data-min="${min}" aria-label="weniger">−</button><b>${D[feld]}</b>
+    <button data-tun="plus" data-f="${feld}" data-max="${max}" aria-label="mehr">+</button></div><span>${text}</span></div>`;
+}
+function untertitel() {
+  return D.modus === 'groesse' ? `Gruppen à ${D.groesse}` : D.modus === 'anzahl' ? `${D.anzahl} Gruppen`
+    : `Gruppenpuzzle · ${D.themen} Themen`;
+}
+function bilden() {
+  const n = anwesend();
+  if (D.modus === 'puzzle') ergebnis = Object.assign({art: 'puzzle'}, puzzle(n, D.themen, MAX_EXPERTEN));
+  else ergebnis = {art: 'gruppen', warnung: '',
+    gruppen: D.modus === 'groesse' ? nachGroesse(n, D.groesse) : nachAnzahl(n, D.anzahl)};
+  if (ansicht.seite !== 'ergebnis') tab = 'stamm';
+  zeige({seite: 'ergebnis', klasse: ansicht.klasse});
+}
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-tun]');
+  if (!el) return;
+  const tun = el.dataset.tun;
+  if (tun === 'bearbeiten') { ev.stopPropagation(); return zeige({seite: 'bearbeiten', klasse: el.dataset.k}); }
+  if (tun === 'waehlen') { fehlen = new Set(); return zeige({seite: 'anwesenheit', klasse: el.dataset.k}); }
+  if (tun === 'neu') return zeige({seite: 'bearbeiten', klasse: ''});
+  if (tun === 'start') return zeige({seite: 'start'});
+  if (tun === 'sichern') return zeige({seite: 'sichern'});
+  if (tun === 'klasse-speichern') {
+    const name = document.getElementById('kname').value.trim();
+    const namen = [...new Set(document.getElementById('knamen').value.split('\n').map(s => s.trim()).filter(Boolean))];
+    if (!name) { alarm = 'Bitte einen Namen für die Klasse eingeben.'; return render(); }
+    if (!namen.length) { alarm = 'Bitte mindestens einen Namen eintragen.'; return render(); }
+    if (ansicht.klasse && ansicht.klasse !== name) delete D.klassen[ansicht.klasse];
+    D.klassen[name] = namen;
+    speichern();
+    return zeige({seite: 'start'});
+  }
+  if (tun === 'loeschen') {
+    if (!ansicht.sicher) { ansicht.sicher = true; return render(); }
+    delete D.klassen[ansicht.klasse]; speichern(); return zeige({seite: 'start'});
+  }
+  if (tun === 'fehlt') { const n = el.dataset.n; fehlen.has(n) ? fehlen.delete(n) : fehlen.add(n); return render(); }
+  if (tun === 'alle-da') { fehlen = new Set(); return render(); }
+  if (tun === 'modus') { D.modus = el.dataset.m; speichern(); return render(); }
+  if (tun === 'minus') { const f = el.dataset.f; D[f] = Math.max(+el.dataset.min, D[f] - 1); speichern(); return render(); }
+  if (tun === 'plus') { const f = el.dataset.f; D[f] = Math.min(+el.dataset.max, D[f] + 1); speichern(); return render(); }
+  if (tun === 'bilden') return bilden();
+  if (tun === 'anwesenheit') return zeige({seite: 'anwesenheit', klasse: ansicht.klasse});
+  if (tun === 'tab') { tab = el.dataset.t; return render(); }
+  if (tun === 'kopieren') {
+    const t = document.getElementById('sicherung');
+    t.select();
+    const fertig = () => { alarm = 'Kopiert.'; render(); };
+    try { navigator.clipboard.writeText(t.value).then(fertig, () => { document.execCommand('copy'); fertig(); }); }
+    catch (e) { document.execCommand('copy'); fertig(); }
+    return;
+  }
+  if (tun === 'uebernehmen') {
+    try {
+      const neu = JSON.parse(document.getElementById('sicherung').value);
+      let n = 0;
+      for (const [k, v] of Object.entries(neu))
+        if (Array.isArray(v)) { D.klassen[k] = v.map(String).filter(Boolean); n++; }
+      speichern(); alarm = `${n} Klasse(n) übernommen.`;
+    } catch (e) { alarm = 'Der Text ist keine gültige Sicherung.'; }
+    return render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
