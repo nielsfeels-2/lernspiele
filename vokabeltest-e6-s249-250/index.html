@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vokabeltest E6 · SB S. 249-250</title>
+<style>
+  :root {
+    --bg1: #0b1a14; --bg2: #142a1f; --accent: #ffb238; --accent2: #4ce07a;
+    --card: rgba(255,255,255,0.06); --card-border: rgba(255,255,255,0.14); --bad: #ff8b8b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: radial-gradient(1100px 700px at 50% -10%, #1d3a2a 0%, var(--bg1) 55%, var(--bg2) 100%);
+    color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    overscroll-behavior: none; touch-action: manipulation;
+  }
+  #app { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: env(safe-area-inset-top, 16px) 16px 24px; user-select: none; }
+
+  .locks-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 640px; margin: 6px 0 4px; }
+  .locks-row span { font-size: 20px; opacity: .5; }
+  .locks-row span.correct { opacity: 1; }
+  .locks-row span.half { opacity: 1; filter: grayscale(.6); }
+  .locks-row span.wrong { opacity: 1; }
+  .locks-row span.current { opacity: 1; filter: drop-shadow(0 0 6px var(--accent)); }
+
+  .card {
+    width: 100%; max-width: 640px; background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 22px; padding: 28px 22px; margin-top: 12px; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  .room-emoji { font-size: 48px; margin-bottom: 8px; }
+  .qtype { font-size: 13px; opacity: .7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .question { font-size: 24px; font-weight: 800; line-height: 1.4; margin: 6px 0 22px; min-height: 70px; display: flex; align-items: center; justify-content: center; }
+
+  .answer-form { display: flex; flex-direction: column; gap: 12px; }
+  .answer-input {
+    width: 100%; min-height: 60px; border-radius: 16px; border: 2px solid rgba(255,255,255,.25);
+    font-size: 22px; font-weight: 700; text-align: center; padding: 10px 16px; color: #0d1f16;
+    background: linear-gradient(180deg, #fff, #e4f5ea); font-family: inherit;
+  }
+  .answer-input:focus { outline: none; border-color: var(--accent); }
+  .answer-input.correct { background: linear-gradient(180deg, #b8ffcf, #59e087); }
+  .answer-input.wrong { background: linear-gradient(180deg, #ffc2c2, #ff8b8b); }
+  .submit-btn {
+    min-height: 60px; border-radius: 16px; border: none; font-size: 19px; font-weight: 800; color: #241800;
+    cursor: pointer; background: linear-gradient(180deg, var(--accent), #c8860a);
+    box-shadow: 0 6px 0 rgba(0,0,0,.25), 0 10px 18px rgba(0,0,0,.25); padding: 10px 16px;
+  }
+  .submit-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .submit-btn:disabled { opacity: .5; }
+
+  .feedback { min-height: 30px; font-size: 16px; font-weight: 700; margin-top: 16px; }
+  .feedback.good { color: var(--accent2); }
+  .feedback.bad { color: var(--bad); }
+
+  .start-screen, .result-screen { width: 100%; max-width: 640px; text-align: center; margin-top: 30px; }
+  .start-screen h1 { font-size: 32px; margin-bottom: 8px; }
+  .start-screen p { opacity: .85; font-size: 16px; line-height: 1.55; }
+  .big-btn {
+    margin-top: 22px; padding: 18px 34px; font-size: 20px; font-weight: 800; border: none; border-radius: 18px;
+    background: linear-gradient(180deg, var(--accent), #c8860a); color: #241800; cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.3); min-height: 80px; min-width: 220px;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .big-btn.secondary { background: linear-gradient(180deg, #eee, #ccc); color: #222; }
+
+  .result-card {
+    background: linear-gradient(160deg, #16321f, #0c1c12); border: 2px solid var(--accent); border-radius: 22px;
+    padding: 26px 20px; margin: 18px auto;
+  }
+  .grade-big { font-size: 84px; font-weight: 900; line-height: 1; margin: 4px 0; }
+  .grade-label { font-size: 15px; opacity: .8; letter-spacing: 1px; text-transform: uppercase; }
+  .points-row { font-size: 20px; font-weight: 700; margin-top: 10px; }
+  .percent-row { font-size: 15px; opacity: .8; margin-top: 4px; }
+
+  .footer-note { margin-top: 26px; font-size: 12px; opacity: .55; max-width: 480px; text-align: center; }
+  .hidden { display: none !important; }
+
+  @keyframes shake { 10%,90% { transform: translateX(-2px);} 20%,80% { transform: translateX(4px);} 30%,50%,70% { transform: translateX(-8px);} 40%,60% { transform: translateX(8px);} }
+  .shake { animation: shake .5s; }
+  @keyframes pop { 0% { transform: scale(0);} 60% { transform: scale(1.15);} 100% { transform: scale(1);} }
+  .pop { animation: pop .5s ease; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================================================
+       VOKABELTEST-INHALT – HIER FÜR JEDEN NEUEN TEST ANPASSEN
+       POOL enthält ALLE Vokabeln des Testabschnitts (nicht nur die Testgröße!).
+       Jedes Mal, wenn der Test gestartet wird, werden TEST_SIZE zufällige
+       Items in zufälliger Reihenfolge gezogen - jede Person (und jeder neue
+       Versuch) bekommt eine andere Auswahl. Das verhindert Abschreiben und
+       gibt gleichzeitig eine "zweite Chance" mit anderen Wörtern.
+       Jedes Item: { type: "de-en"|"en-de"|"sentence", q: Frage/Satz mit ___,
+                     correct: ["akzeptierte Schreibweise 1", "..."] }
+       WICHTIG: Freitext-Eingabe, KEIN Multiple-Choice - die SuS sollen das
+       Wort wirklich schreiben (siehe leistungsbewertung_standard.md).
+       Vergleich ist case-insensitive (Groß-/Kleinschreibung egal), aber
+       Tippfehler zählen als falsch - Rechtschreibung ist Testgegenstand.
+       Notenschlüssel weiter unten im Script anpassbar.
+     ============================================================ -->
+
+  <!-- START -->
+  <div class="start-screen" id="startScreen">
+    <div style="font-size:60px;">🔐</div>
+    <h1>Vokabeltest: Escape Room</h1>
+    <p style="opacity:.75; font-size:15px; margin-top:-6px;">Orange Line 2, Unit 2 · Station 2, Listening, Reading – Vokabelverzeichnis SB S. 249-250</p>
+    <p>Vokabeltest E6 · Unit 2 · Check in und Station 1<br>
+    Du bist im Klassenzimmer eingeschlossen. Jede richtig <b>geschriebene</b> Antwort öffnet ein Schloss.
+    Am Ende gibt's deine Note – zeig sie deiner Lehrkraft!</p>
+    <p style="font-size:13px; opacity:.7;" id="poolInfo">15 Fragen aus SB S. 249-250 · 2 Punkte je Wort, 1 Punkt bei einem Schreibfehler</p>
+    <p style="font-size:12px; opacity:.6;">🎲 Bei jedem Versuch eine andere Auswahl aus dem gesamten Wortschatz - lohnt sich, wirklich alles zu lernen!</p>
+    <button class="big-btn" id="startBtn">🔓 Test starten</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="hidden" id="gameWrap" style="width:100%; max-width:640px;">
+    <div class="locks-row" id="locksRow"></div>
+    <div class="card">
+      <div class="room-emoji" id="roomEmoji">🚪</div>
+      <div class="qtype" id="qType">Deutsch → Englisch</div>
+      <div class="question" id="questionEl"></div>
+      <form class="answer-form" id="answerForm" autocomplete="off">
+        <input class="answer-input" id="answerInput" type="text" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" placeholder="Antwort eingeben …">
+        <button class="submit-btn" id="submitBtn" type="submit">Prüfen</button>
+      </form>
+      <div class="feedback" id="feedbackEl"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-screen hidden" id="resultScreen">
+    <div class="room-emoji pop">🎉</div>
+    <h1 style="font-size:26px;">Entkommen!</h1>
+    <div class="result-card">
+      <div class="grade-label">Note</div>
+      <div class="grade-big" id="gradeBig">2</div>
+      <div class="points-row" id="pointsRow">30 / 30 Punkte</div>
+      <div class="percent-row" id="percentRow">85 %</div>
+    </div>
+    <p style="opacity:.85; font-size:16px;">👆 Zeig dieses Ergebnis direkt deiner Lehrkraft.</p>
+    <button class="big-btn secondary" id="restartBtn">Neuer Versuch (nächste Person)</button>
+  </div>
+
+  <div class="footer-note">Kein Login, keine Daten verlassen dieses Gerät. Kein Speichern von Ergebnissen – nach dem Zeigen einfach für die nächste Person neu starten.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Vokabeltest-Inhalt: Orange Line 2, Unit 1 – Vocabulary SB S. 242 ----------
+  // Alle 28 Eintraege der Buchseite (Check in p. 9 + Station 1 p. 10-11), keine erfundenen Woerter.
+  // POOL = ALLE Vokabeln dieses Testabschnitts. TEST_SIZE = wie viele davon
+  // pro Durchlauf zufällig abgefragt werden.
+  var POOL = [
+    { key: "size", type: "de-en", q: "die Größe", correct: ["size", "the size"] },
+    { key: "suit", type: "de-en", q: "jemandem stehen (Kleidung)", correct: ["suit", "to suit"] },
+    { key: "model", type: "de-en", q: "das Modell; das Model (Mode)", correct: ["model", "a model"] },
+    { key: "jacket", type: "de-en", q: "die Jacke", correct: ["jacket", "a jacket"] },
+    { key: "more attractive", type: "de-en", q: "attraktiver", correct: ["more attractive"] },
+    { key: "more comfortable", type: "de-en", q: "bequemer; angenehmer", correct: ["more comfortable"] },
+    { key: "better", type: "de-en", q: "besser", correct: ["better"] },
+    { key: "most beautiful", type: "de-en", q: "schönste (most …)", correct: ["most beautiful", "the most beautiful"] },
+    { key: "I'll take", type: "de-en", q: "ich nehme … (im Laden)", correct: ["i'll take", "ill take", "i will take"] },
+    { key: "what else", type: "de-en", q: "was sonst; was noch", correct: ["what else"] },
+    { key: "sweater", type: "de-en", q: "der Pullover", correct: ["sweater", "a sweater"] },
+    { key: "most attractive", type: "de-en", q: "attraktivste", correct: ["most attractive", "the most attractive"] },
+    { key: "it goes well with", type: "de-en", q: "es passt gut zu", correct: ["it goes well with", "goes well with"] },
+    { key: "shoe", type: "de-en", q: "der Schuh", correct: ["shoe", "a shoe"] },
+    { key: "yours", type: "de-en", q: "deine/deiner/deins", correct: ["yours"] },
+    { key: "nicest", type: "de-en", q: "netteste", correct: ["nicest", "the nicest"] },
+    { key: "coolest", type: "de-en", q: "coolste", correct: ["coolest", "the coolest"] },
+    { key: "fit", type: "de-en", q: "passen (Größe)", correct: ["fit", "to fit"] },
+    { key: "scarf", type: "de-en", q: "der Schal; das Tuch", correct: ["scarf", "a scarf", "scarves"] },
+    { key: "mine", type: "de-en", q: "meine/meiner/meins", correct: ["mine"] },
+    { key: "most unusual", type: "de-en", q: "ungewöhnlichste", correct: ["most unusual", "the most unusual"] },
+    { key: "dress", type: "de-en", q: "das Kleid", correct: ["dress", "a dress"] },
+    { key: "skirt", type: "de-en", q: "der Rock", correct: ["skirt", "a skirt"] },
+    { key: "boot", type: "de-en", q: "der Stiefel", correct: ["boot", "a boot"] },
+    { key: "glove", type: "de-en", q: "der Handschuh", correct: ["glove", "a glove"] },
+    { key: "sock", type: "de-en", q: "die Socke", correct: ["sock", "a sock"] },
+    { key: "shorts", type: "de-en", q: "die kurze Hose", correct: ["shorts"] },
+    { key: "belt", type: "de-en", q: "der Gürtel", correct: ["belt", "a belt"] },
+    { key: "detective", type: "de-en", q: "der Detektiv / die Detektivin", correct: ["detective", "a detective"] },
+    { key: "thief", type: "de-en", q: "der Dieb / die Diebin", correct: ["thief", "a thief", "thieves"] },
+    { key: "character", type: "de-en", q: "die Figur; der Charakter", correct: ["character", "a character"] },
+    { key: "narrator", type: "de-en", q: "der Erzähler / die Erzählerin", correct: ["narrator", "the narrator"] },
+    { key: "waiter", type: "de-en", q: "der Kellner", correct: ["waiter", "a waiter"] },
+    { key: "driver", type: "de-en", q: "der Fahrer / die Fahrerin", correct: ["driver", "a driver"] },
+    { key: "young", type: "de-en", q: "jung", correct: ["young"] },
+    { key: "scene", type: "de-en", q: "die Szene; der Schauplatz", correct: ["scene", "a scene"] },
+    { key: "bus stop", type: "de-en", q: "die Bushaltestelle", correct: ["bus stop", "the bus stop"] },
+    { key: "pound", type: "de-en", q: "das Pfund", correct: ["pound", "a pound"] },
+    { key: "enough", type: "de-en", q: "genug; genügend", correct: ["enough"] },
+    { key: "plate", type: "de-en", q: "der Teller", correct: ["plate", "a plate"] },
+    { key: "glass", type: "de-en", q: "das Glas", correct: ["glass", "a glass"] },
+    { key: "pot", type: "de-en", q: "der Topf", correct: ["pot", "a pot"] },
+    { key: "moment", type: "de-en", q: "der Augenblick", correct: ["moment", "a moment"] },
+    { key: "useless", type: "de-en", q: "sinnlos; unbrauchbar; zwecklos", correct: ["useless"] },
+    { key: "dream", type: "de-en", q: "der Traum", correct: ["dream", "a dream"] },
+    { key: "maybe", type: "de-en", q: "vielleicht", correct: ["maybe"] },
+    { key: "leaflet", type: "de-en", q: "die Broschüre; der Prospekt", correct: ["leaflet", "a leaflet"] },
+    { key: "worker", type: "de-en", q: "der Arbeiter / die Arbeiterin", correct: ["worker", "a worker"] },
+    { key: "hard-working", type: "de-en", q: "fleißig", correct: ["hard-working", "hard working"] },
+    { key: "determined", type: "de-en", q: "entschlossen; zielstrebig", correct: ["determined"] },
+    { key: "get on", type: "de-en", q: "einsteigen", correct: ["get on", "to get on"] },
+    { key: "past", type: "de-en", q: "vorbei (an)", correct: ["past"] },
+    { key: "end", type: "de-en", q: "aufhören; enden; beenden", correct: ["end", "to end"] },
+    { key: "could", type: "de-en", q: "könnte", correct: ["could"] },
+    { key: "size", type: "en-de", q: "size", correct: ["die Größe"] },
+    { key: "suit", type: "en-de", q: "suit", correct: ["stehen; passen", "der Anzug"] },
+    { key: "model", type: "en-de", q: "model", correct: ["das Model; das Modell"] },
+    { key: "jacket", type: "en-de", q: "jacket", correct: ["die Jacke"] },
+    { key: "more attractive", type: "en-de", q: "more attractive", correct: ["attraktiver"] },
+    { key: "more comfortable", type: "en-de", q: "more comfortable", correct: ["bequemer; angenehmer"] },
+    { key: "better", type: "en-de", q: "better", correct: ["besser"] },
+    { key: "most beautiful", type: "en-de", q: "most beautiful", correct: ["schönste"] },
+    { key: "I'll take", type: "en-de", q: "i'll take", correct: ["ich nehme …"] },
+    { key: "what else", type: "en-de", q: "what else", correct: ["was sonst; was noch"] },
+    { key: "sweater", type: "en-de", q: "sweater", correct: ["der Pullover"] },
+    { key: "most attractive", type: "en-de", q: "most attractive", correct: ["attraktivste"] },
+    { key: "it goes well with", type: "en-de", q: "it goes well with", correct: ["es passt gut zu"] },
+    { key: "shoe", type: "en-de", q: "shoe", correct: ["der Schuh"] },
+    { key: "yours", type: "en-de", q: "yours", correct: ["deine/deiner/deins"] },
+    { key: "nicest", type: "en-de", q: "nicest", correct: ["schönste; netteste"] },
+    { key: "coolest", type: "en-de", q: "coolest", correct: ["coolste"] },
+    { key: "fit", type: "en-de", q: "fit", correct: ["passen"] },
+    { key: "scarf", type: "en-de", q: "scarf", correct: ["der Schal; das Tuch"] },
+    { key: "mine", type: "en-de", q: "mine", correct: ["meine/meiner/meins"] },
+    { key: "most unusual", type: "en-de", q: "most unusual", correct: ["ungewöhnlichste"] },
+    { key: "dress", type: "en-de", q: "dress", correct: ["das Kleid"] },
+    { key: "skirt", type: "en-de", q: "skirt", correct: ["der Rock"] },
+    { key: "boot", type: "en-de", q: "boot", correct: ["der Stiefel"] },
+    { key: "glove", type: "en-de", q: "glove", correct: ["der Handschuh"] },
+    { key: "sock", type: "en-de", q: "sock", correct: ["die Socke"] },
+    { key: "shorts", type: "en-de", q: "shorts", correct: ["die Shorts; die kurze Hose"] },
+    { key: "belt", type: "en-de", q: "belt", correct: ["der Gürtel"] },
+    { key: "detective", type: "en-de", q: "detective", correct: ["der Detektiv / die Detektivin"] },
+    { key: "thief", type: "en-de", q: "thief", correct: ["der Dieb / die Diebin"] },
+    { key: "character", type: "en-de", q: "character", correct: ["die Figur; der Charakter"] },
+    { key: "narrator", type: "en-de", q: "narrator", correct: ["der Erzähler / die Erzählerin"] },
+    { key: "waiter", type: "en-de", q: "waiter", correct: ["der Kellner"] },
+    { key: "driver", type: "en-de", q: "driver", correct: ["der Fahrer / die Fahrerin"] },
+    { key: "young", type: "en-de", q: "young", correct: ["jung"] },
+    { key: "scene", type: "en-de", q: "scene", correct: ["die Szene; der Schauplatz"] },
+    { key: "bus stop", type: "en-de", q: "bus stop", correct: ["die Bushaltestelle"] },
+    { key: "pound", type: "en-de", q: "pound", correct: ["das Pfund"] },
+    { key: "enough", type: "en-de", q: "enough", correct: ["genug; genügend"] },
+    { key: "plate", type: "en-de", q: "plate", correct: ["der Teller"] },
+    { key: "glass", type: "en-de", q: "glass", correct: ["das Glas"] },
+    { key: "pot", type: "en-de", q: "pot", correct: ["der Topf"] },
+    { key: "moment", type: "en-de", q: "moment", correct: ["der Moment; der Augenblick"] },
+    { key: "useless", type: "en-de", q: "useless", correct: ["sinnlos; unbrauchbar; zwecklos"] },
+    { key: "dream", type: "en-de", q: "dream", correct: ["der Traum"] },
+    { key: "maybe", type: "en-de", q: "maybe", correct: ["vielleicht"] },
+    { key: "leaflet", type: "en-de", q: "leaflet", correct: ["die Broschüre; der Prospekt"] },
+    { key: "worker", type: "en-de", q: "worker", correct: ["der Arbeiter / die Arbeiterin"] },
+    { key: "hard-working", type: "en-de", q: "hard-working", correct: ["fleißig"] },
+    { key: "determined", type: "en-de", q: "determined", correct: ["entschlossen; zielstrebig"] },
+    { key: "get on", type: "en-de", q: "get on", correct: ["einsteigen"] },
+    { key: "past", type: "en-de", q: "past", correct: ["vorbei (an)", "die Vergangenheit"] },
+    { key: "end", type: "en-de", q: "end", correct: ["aufhören; enden; beenden"] },
+    { key: "could", type: "en-de", q: "could", correct: ["könnte"] }
+  ];
+  var TEST_SIZE = Math.min(15, POOL.length);
+
+  var TYPE_LABELS = { "de-en": "Deutsch → Englisch", "en-de": "Englisch → Deutsch", "sentence": "Lückensatz", };
+
+  // ---------- Notenschlüssel (Prozent-Schwellen) – falls nötig an die Vorgabe der Fachschaft angleichen ----------
+  var GRADE_THRESHOLDS = [
+    { min: 0.92, grade: "1" },
+    { min: 0.81, grade: "2" },
+    { min: 0.67, grade: "3" },
+    { min: 0.50, grade: "4" },
+    { min: 0.30, grade: "5" },
+    { min: 0, grade: "6" }
+  ];
+
+  function gradeFor(percent) {
+    for (var i = 0; i < GRADE_THRESHOLDS.length; i++) {
+      if (percent >= GRADE_THRESHOLDS[i].min) return GRADE_THRESHOLDS[i].grade;
+    }
+    return "6";
+  }
+
+  function normalize(str) {
+    return String(str || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  // ---------- Bewertung (Nutzerregeln 15.09.2026) ----------
+  // Zwei Punkte, wenn das Wort stimmt. Ein Punkt, wenn es erkennbar dasselbe
+  // Wort ist, aber falsch geschrieben. Artikel und Gross-/Kleinschreibung
+  // zaehlen nicht mit - "das Souvenir" und "Souvenir" sind dieselbe Antwort.
+  var ARTIKEL = /^(der|die|das|den|dem|ein|eine|the|a|an)\s+/;
+
+  function ohneArtikel(str) {
+    return normalize(str).replace(ARTIKEL, "");
+  }
+
+  function abstand(a, b) {
+    var m = a.length, n = b.length, i, j, vor = [], jetzt = [];
+    for (j = 0; j <= n; j++) vor[j] = j;
+    for (i = 1; i <= m; i++) {
+      jetzt = [i];
+      for (j = 1; j <= n; j++) {
+        jetzt[j] = Math.min(vor[j] + 1, jetzt[j - 1] + 1,
+                            vor[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      vor = jetzt;
+    }
+    return vor[n];
+  }
+
+  // Wie weit darf danebengeschrieben sein? Kurze Woerter gar nicht - sonst
+  // wuerde aus "sad" ein akzeptiertes "bad".
+  function toleranz(wort) {
+    if (wort.length < 4) return 0;
+    if (wort.length < 8) return 1;
+    return 2;
+  }
+
+  // Ein Synonym genuegt (Nutzerregel 15.09.2026). Aus "der Turnschuh; der
+  // Trainer / die Trainerin" werden Turnschuh, Trainer, Trainerin - jede
+  // einzelne Antwort zaehlt voll. Klammern werden beidseitig aufgeloest:
+  // "Frau (Anrede)" -> Frau, "wuerde(n)" -> wuerde und wuerden.
+  function varianten(str) {
+    var roh = String(str || ""), kandidaten = [roh], raus = [], i, j, teile;
+    if (roh.indexOf("(") !== -1) {
+      kandidaten.push(roh.replace(/\s*\([^)]*\)/g, ""));   // Klammer weg
+      kandidaten.push(roh.replace(/[()]/g, ""));             // Klammer aufloesen
+      kandidaten.push(roh.replace(/^[^(]*\(([^)]*)\).*$/, "$1"));  // nur der Klammerinhalt
+    }
+    for (i = 0; i < kandidaten.length; i++) {
+      teile = kandidaten[i].split(/[;\/,]/);
+      for (j = 0; j < teile.length; j++) {
+        var n = normalize(teile[j]), a = ohneArtikel(teile[j]);
+        if (n && raus.indexOf(n) === -1) raus.push(n);
+        if (a && raus.indexOf(a) === -1) raus.push(a);
+      }
+    }
+    return raus;
+  }
+
+  function alleVarianten(correctList) {
+    var raus = [], i, j, v;
+    for (i = 0; i < correctList.length; i++) {
+      v = varianten(correctList[i]);
+      for (j = 0; j < v.length; j++) if (raus.indexOf(v[j]) === -1) raus.push(v[j]);
+    }
+    return raus;
+  }
+
+  function punkteFuer(given, correctList) {
+    var g = normalize(given), gA = ohneArtikel(given);
+    if (!g) return 0;
+    var moeglich = alleVarianten(correctList), i, c;
+    for (i = 0; i < moeglich.length; i++) {
+      if (g === moeglich[i] || gA === moeglich[i]) return 2;
+    }
+    for (i = 0; i < moeglich.length; i++) {
+      c = moeglich[i];
+      if (!c.length || gA.charAt(0) !== c.charAt(0)) continue;
+      if (abstand(gA, c) <= toleranz(c)) return 1;
+    }
+    return 0;
+  }
+
+  // Schluessel je Vokabel, damit dasselbe Wort nicht zweimal drankommt.
+  function vokabelSchluessel(item) {
+    // Bevorzugt der ausdrueckliche key aus der Wortliste. Ohne ihn wuerden
+    // gebeugte Formen auseinanderfallen ("has got" gegen "have got") und
+    // dieselbe Vokabel zweimal drankommen.
+    if (item.key) return item.key;
+    return item.type === "en-de" ? ohneArtikel(item.q) : ohneArtikel(item.correct[0]);
+  }
+
+  var ITEMS = [];
+  var idx = 0;
+  var correctCount = 0;
+  var punkteGesamt = 0;
+  var answered = false;
+  var results = []; // "correct" | "wrong" per item
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function pickItems() {
+    var gemischt = shuffle(POOL), gesehen = {}, raus = [], i, k;
+    for (i = 0; i < gemischt.length && raus.length < TEST_SIZE; i++) {
+      k = vokabelSchluessel(gemischt[i]);
+      if (gesehen[k]) continue;
+      gesehen[k] = true;
+      raus.push(gemischt[i]);
+    }
+    return raus;
+  }
+
+  function show(id) {
+    ["startScreen", "gameWrap", "resultScreen"].forEach(function (s) {
+      document.getElementById(s).classList.toggle("hidden", s !== id);
+    });
+  }
+
+  function renderLocksRow() {
+    var row = document.getElementById("locksRow");
+    row.innerHTML = "";
+    ITEMS.forEach(function (_, i) {
+      var span = document.createElement("span");
+      if (results[i] === "correct") { span.textContent = "🔓"; span.className = "correct"; }
+      else if (results[i] === "half") { span.textContent = "🔓"; span.className = "half"; }
+      else if (results[i] === "wrong") { span.textContent = "🔒"; span.className = "wrong"; }
+      else if (i === idx) { span.textContent = "🔒"; span.className = "current"; }
+      else { span.textContent = "🔒"; }
+      row.appendChild(span);
+    });
+  }
+
+  function startTest() {
+    ITEMS = pickItems();
+    idx = 0;
+    correctCount = 0;
+    punkteGesamt = 0;
+    results = [];
+    show("gameWrap");
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (idx >= ITEMS.length) {
+      finishTest();
+      return;
+    }
+    answered = false;
+    renderLocksRow();
+    var item = ITEMS[idx];
+    document.getElementById("qType").textContent = TYPE_LABELS[item.type] || "";
+    document.getElementById("questionEl").textContent = item.q;
+    document.getElementById("feedbackEl").textContent = "";
+    document.getElementById("feedbackEl").className = "feedback";
+    document.getElementById("roomEmoji").textContent = "🚪";
+
+    var input = document.getElementById("answerInput");
+    input.value = "";
+    input.className = "answer-input";
+    input.disabled = false;
+    document.getElementById("submitBtn").disabled = false;
+    setTimeout(function () { input.focus(); }, 50);
+  }
+
+  function onAnswer(item) {
+    if (answered) return;
+    answered = true;
+    var input = document.getElementById("answerInput");
+    var punkte = punkteFuer(input.value, item.correct);
+    var correct = punkte === 2;
+
+    input.disabled = true;
+    document.getElementById("submitBtn").disabled = true;
+
+    var fb = document.getElementById("feedbackEl");
+    var card = document.querySelector(".card");
+    punkteGesamt += punkte;
+    if (correct) {
+      correctCount++;
+      results[idx] = "correct";
+      input.className = "answer-input correct";
+      document.getElementById("roomEmoji").textContent = "🔓";
+      fb.textContent = "Schloss geöffnet!  2 Punkte";
+      fb.className = "feedback good";
+    } else if (punkte === 1) {
+      results[idx] = "half";
+      input.className = "answer-input correct";
+      document.getElementById("roomEmoji").textContent = "🔓";
+      fb.textContent = "Fast! Richtig ist: " + item.correct[0] + "  —  1 Punkt für den Schreibfehler";
+      fb.className = "feedback good";
+    } else {
+      results[idx] = "wrong";
+      input.className = "answer-input wrong";
+      document.getElementById("roomEmoji").textContent = "🔒";
+      fb.textContent = "Schloss bleibt zu. Richtig wäre: " + item.correct[0];
+      fb.className = "feedback bad";
+      card.classList.add("shake");
+      setTimeout(function () { card.classList.remove("shake"); }, 500);
+    }
+    renderLocksRow();
+    setTimeout(function () { idx++; nextQuestion(); }, punkte === 2 ? 1100 : 2200);
+  }
+
+  function finishTest() {
+    var maximum = ITEMS.length * 2;
+    var percent = punkteGesamt / maximum;
+    var grade = gradeFor(percent);
+    document.getElementById("gradeBig").textContent = grade;
+    document.getElementById("pointsRow").textContent = punkteGesamt + " / " + maximum + " Punkte";
+    document.getElementById("percentRow").textContent = Math.round(percent * 100) + " %";
+    show("resultScreen");
+  }
+
+  document.getElementById("startBtn").onclick = startTest;
+  document.getElementById("restartBtn").onclick = function () { show("startScreen"); };
+  document.getElementById("answerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    onAnswer(ITEMS[idx]);
+  });
+
+  show("startScreen");
+})();
+</script>
+</body>
+</html>
