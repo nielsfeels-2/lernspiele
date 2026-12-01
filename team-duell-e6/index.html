@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Team-Duell · Vokabeln E6</title>
+<style>
+  :root { --a:#2E74B5; --b:#E06B1C; --ink:#1d2228; --grau:#6b7280; --bg:#f7f5f0; }
+  * { box-sizing:border-box; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  body { margin:0; font-family:-apple-system, "Helvetica Neue", Arial, sans-serif; background:var(--bg); color:var(--ink);
+         height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:stretch; height:110px; }
+  .team { flex:1; display:flex; align-items:center; justify-content:center; gap:22px; color:#fff; font-weight:800; font-size:34px; }
+  .team.a { background:var(--a); } .team.b { background:var(--b); }
+  .team .pkt { font-size:64px; min-width:90px; text-align:center; }
+  .mitte { width:190px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#fff;
+           font-size:18px; color:var(--grau); }
+  .mitte b { font-size:30px; color:var(--ink); }
+  #seil { height:16px; background:linear-gradient(90deg, var(--a) 50%, var(--b) 50%); transition:background .6s; }
+  main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
+  .frage { font-size:76px; font-weight:800; line-height:1.15; max-width:95vw; }
+  .loesung { font-size:68px; font-weight:800; color:#1b7f4b; min-height:90px; margin-top:26px; }
+  .hinweis { font-size:22px; color:var(--grau); margin-top:8px; }
+  .bonus { font-size:30px; font-weight:800; color:#b8860b; margin-bottom:12px; min-height:40px; }
+  footer { display:flex; gap:16px; padding:18px; justify-content:center; flex-wrap:wrap; }
+  button { font-size:28px; font-weight:700; border:0; border-radius:16px; padding:22px 30px; min-width:180px; min-height:84px;
+           cursor:pointer; background:#e5e1d8; color:var(--ink); }
+  button.a { background:var(--a); color:#fff; } button.b { background:var(--b); color:#fff; }
+  button.gruen { background:#1b7f4b; color:#fff; }
+  .start { max-width:900px; }
+  .start h1 { font-size:54px; margin:0 0 10px; }
+  .start p { font-size:24px; color:var(--grau); margin:6px 0 22px; }
+  .wahl { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-bottom:18px; }
+  .wahl button.an { outline:5px solid var(--ink); }
+  .liste { font-size:28px; line-height:1.5; margin-top:14px; }
+  .versteckt { display:none !important; }
+  @keyframes pop { 0%{transform:scale(.6)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
+  .pop { animation:pop .45s ease-out; }
+</style>
+</head>
+<body>
+<header>
+  <div class="team a">Team Blau <span class="pkt" id="pa">0</span></div>
+  <div class="mitte">Runde<b id="runde">–</b></div>
+  <div class="team b"><span class="pkt" id="pb">0</span> Team Orange</div>
+</header>
+<div id="seil"></div>
+
+<main id="startseite">
+  <div class="start">
+    <h1>⚔️ Team-Duell</h1>
+    <p>Aus jedem Team schreibt eine Person das englische Wort an die Tafel. Wer zuerst richtig schreibt, holt den Punkt.</p>
+    <div class="wahl" id="seiten"></div>
+    <div class="wahl" id="runden"></div>
+    <button class="gruen" id="los">Los geht's</button>
+    <p class="hinweis" id="offen"></p>
+  </div>
+</main>
+
+<main id="spiel" class="versteckt">
+  <div class="bonus" id="bonus"></div>
+  <div class="frage" id="frage"></div>
+  <div class="loesung" id="loesung"></div>
+  <div class="hinweis" id="seite"></div>
+</main>
+
+<main id="ende" class="versteckt">
+  <div class="frage" id="sieger"></div>
+  <div class="hinweis">Diese Wörter hatte niemand – die üben wir bis Dienstag:</div>
+  <div class="liste" id="offenListe"></div>
+</main>
+
+<footer id="knoepfe" class="versteckt">
+  <button id="zeigen">Lösung zeigen</button>
+  <button class="a versteckt" id="gA">Blau ✓</button>
+  <button class="versteckt" id="gAB">beide ✓</button>
+  <button class="b versteckt" id="gB">Orange ✓</button>
+  <button class="versteckt" id="gKeiner">keiner</button>
+</footer>
+<footer id="nochmal" class="versteckt">
+  <button class="gruen" id="neu">Neues Duell</button>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var DATEN = {"246": [{"de": "das Rampenlicht; der Scheinwerfer", "en": "spotlight"}, {"de": "das Theater", "en": "theatre"}, {"de": "das Theaterstück", "en": "play"}, {"de": "die Aufführung; die Schau", "en": "show"}, {"de": "die Leinwand; der Bildschirm", "en": "screen"}, {"de": "der Ton; der Laut; das Geräusch", "en": "sound"}, {"de": "der Sänger / die Sängerin", "en": "singer"}, {"de": "der Tänzer / die Tänzerin", "en": "dancer"}, {"de": "chatten; plaudern", "en": "to chat"}, {"de": "streamen (im Internet)", "en": "to stream"}, {"de": "der Schauspieler / die Schauspielerin", "en": "actor"}, {"de": "geben; halten (Vortrag)", "en": "to give"}, {"de": "die Präsentation; der Vortrag", "en": "presentation"}, {"de": "atmen", "en": "to breathe"}, {"de": "langsam (Adverb)", "en": "slowly"}, {"de": "der Bauch; der Magen", "en": "stomach"}, {"de": "aufstehen", "en": "to stand up"}, {"de": "gerade; direkt", "en": "straight"}, {"de": "der Kopf", "en": "head"}, {"de": "der Körper", "en": "body"}, {"de": "die Art und Weise", "en": "way"}, {"de": "sich wohler fühlen", "en": "to feel more comfortable"}, {"de": "lächeln", "en": "to smile"}, {"de": "ruhig; friedlich", "en": "calm"}, {"de": "stehen", "en": "to stand"}], "247": [{"de": "selbstsicher; selbstbewusst", "en": "confident"}, {"de": "sprechen", "en": "to speak"}, {"de": "deutlich; klar (Adverb)", "en": "clearly"}, {"de": "schnell (f…)", "en": "fast"}, {"de": "interessanter", "en": "more interesting"}, {"de": "sorgfältig; vorsichtig (Adverb)", "en": "carefully"}, {"de": "nicken", "en": "to nod"}, {"de": "schütteln", "en": "to shake"}, {"de": "beantworten; antworten", "en": "to answer"}, {"de": "warten", "en": "to wait"}, {"de": "aufhören; enden; beenden", "en": "to finish"}, {"de": "laut (Adverb)", "en": "loudly"}, {"de": "leise (Adverb); ruhig; still", "en": "quietly"}, {"de": "etwas", "en": "something"}, {"de": "das Ohr", "en": "ear"}, {"de": "der Fehler", "en": "mistake"}, {"de": "irgendwelche", "en": "any"}, {"de": "der Rücken; die Rückseite", "en": "back"}, {"de": "das Bein", "en": "leg"}, {"de": "die Nase", "en": "nose"}, {"de": "die Schulter", "en": "shoulder"}, {"de": "der Hals; der Nacken; das Genick", "en": "neck"}, {"de": "der Mund", "en": "mouth"}, {"de": "das Knie", "en": "knee"}, {"de": "der Zeh", "en": "toe"}, {"de": "aufheben; abholen", "en": "to pick up"}, {"de": "simple past von to think (denken)", "en": "thought"}, {"de": "zeigen (auf)", "en": "to point at"}, {"de": "winken", "en": "to wave"}, {"de": "klatschen", "en": "to clap"}], "248": [{"de": "zwinkern", "en": "to wink"}, {"de": "mit den Achseln zucken", "en": "to shrug"}, {"de": "schnell (q…)", "en": "quickly"}, {"de": "die Musikgruppe", "en": "band"}, {"de": "die Kulisse (Theater, Film)", "en": "set"}, {"de": "Regie führen bei; anweisen; leiten", "en": "to direct"}, {"de": "überprüfen; kontrollieren", "en": "to check"}, {"de": "das Drehbuch", "en": "script"}, {"de": "spielen (Theater); sich verhalten", "en": "to act"}, {"de": "die Rolle", "en": "role"}, {"de": "erschaffen; schaffen", "en": "to create"}, {"de": "die Beleuchtung", "en": "lighting"}, {"de": "das Geräusch; der Lärm", "en": "noise"}, {"de": "spazieren gehen", "en": "to go for a walk"}, {"de": "das Kostüm", "en": "costume"}, {"de": "welche(r/s)", "en": "which"}, {"de": "diese (hier)", "en": "these"}, {"de": "passend; geeignet", "en": "suitable"}, {"de": "tragen; anhaben", "en": "to wear"}, {"de": "der Mantel; die Jacke", "en": "coat"}, {"de": "größer", "en": "bigger"}, {"de": "bunter; farbiger", "en": "more colourful"}, {"de": "die Hose", "en": "trousers"}, {"de": "schrecklich; furchtbar", "en": "horrible"}, {"de": "schlimmer", "en": "worse"}, {"de": "die anderen", "en": "the others"}, {"de": "schlimmste; schlechteste", "en": "worst"}, {"de": "schöner; netter", "en": "nicer"}, {"de": "das Hemd", "en": "shirt"}, {"de": "kleiner", "en": "smaller"}], "249-250": [{"de": "die Größe", "en": "size"}, {"de": "jemandem stehen (Kleidung)", "en": "to suit"}, {"de": "das Modell; das Model (Mode)", "en": "model"}, {"de": "die Jacke", "en": "jacket"}, {"de": "attraktiver", "en": "more attractive"}, {"de": "bequemer; angenehmer", "en": "more comfortable"}, {"de": "besser", "en": "better"}, {"de": "schönste (most …)", "en": "most beautiful"}, {"de": "ich nehme … (im Laden)", "en": "i'll take"}, {"de": "was sonst; was noch", "en": "what else"}, {"de": "der Pullover", "en": "sweater"}, {"de": "attraktivste", "en": "most attractive"}, {"de": "es passt gut zu", "en": "it goes well with"}, {"de": "der Schuh", "en": "shoe"}, {"de": "deine/deiner/deins", "en": "yours"}, {"de": "netteste", "en": "nicest"}, {"de": "coolste", "en": "coolest"}, {"de": "passen (Größe)", "en": "to fit"}, {"de": "der Schal; das Tuch", "en": "scarf"}, {"de": "meine/meiner/meins", "en": "mine"}, {"de": "ungewöhnlichste", "en": "most unusual"}, {"de": "das Kleid", "en": "dress"}, {"de": "der Rock", "en": "skirt"}, {"de": "der Stiefel", "en": "boot"}, {"de": "der Handschuh", "en": "glove"}, {"de": "die Socke", "en": "sock"}, {"de": "die kurze Hose", "en": "shorts"}, {"de": "der Gürtel", "en": "belt"}, {"de": "der Detektiv / die Detektivin", "en": "detective"}, {"de": "der Dieb / die Diebin", "en": "thief"}, {"de": "die Figur; der Charakter", "en": "character"}, {"de": "der Erzähler / die Erzählerin", "en": "narrator"}, {"de": "der Kellner", "en": "waiter"}, {"de": "der Fahrer / die Fahrerin", "en": "driver"}, {"de": "jung", "en": "young"}, {"de": "die Szene; der Schauplatz", "en": "scene"}, {"de": "die Bushaltestelle", "en": "bus stop"}, {"de": "das Pfund", "en": "pound"}, {"de": "genug; genügend", "en": "enough"}, {"de": "der Teller", "en": "plate"}, {"de": "das Glas", "en": "glass"}, {"de": "der Topf", "en": "pot"}, {"de": "der Augenblick", "en": "moment"}, {"de": "sinnlos; unbrauchbar; zwecklos", "en": "useless"}, {"de": "der Traum", "en": "dream"}, {"de": "vielleicht", "en": "maybe"}, {"de": "die Broschüre; der Prospekt", "en": "leaflet"}, {"de": "der Arbeiter / die Arbeiterin", "en": "worker"}, {"de": "fleißig", "en": "hard-working"}, {"de": "entschlossen; zielstrebig", "en": "determined"}, {"de": "einsteigen", "en": "to get on"}, {"de": "vorbei (an)", "en": "past"}, {"de": "aufhören; enden; beenden", "en": "to end"}, {"de": "könnte", "en": "could"}]};
+  var SCHLUESSEL = "team-duell-e6-v1";
+  var speicher = {};
+  try { speicher = JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}"); } catch (e) { speicher = {}; }
+  function sichern() { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(speicher)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var seite = speicher.seite && DATEN[speicher.seite] ? speicher.seite : Object.keys(DATEN)[0];
+  var rundenZahl = speicher.runden || 12;
+  var stapel = [], nr = 0, pkt = { a: 0, b: 0 }, wert = 1, niemand = [];
+
+  function knopfwahl(ziel, werte, aktiv, beschriftung, wenn) {
+    ziel.innerHTML = "";
+    werte.forEach(function (w) {
+      var k = document.createElement("button");
+      k.textContent = beschriftung(w);
+      if (w === aktiv) k.className = "an";
+      k.onclick = function () { wenn(w); };
+      ziel.appendChild(k);
+    });
+  }
+  function startseite() {
+    knopfwahl($("seiten"), Object.keys(DATEN), seite, function (s) { return "SB S. " + s.replace("-", "–"); },
+              function (s) { seite = s; startseite(); });
+    knopfwahl($("runden"), [8, 12, 16], rundenZahl, function (r) { return r + " Runden"; },
+              function (r) { rundenZahl = r; startseite(); });
+    var offen = (speicher.offen && speicher.offen[seite]) || [];
+    $("offen").textContent = offen.length ? "Vom letzten Mal offen: " + offen.length +
+      " Wörter – sie kommen diesmal zuerst dran." : "";
+  }
+
+  function mischen(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function seil() {
+    var s = pkt.a + pkt.b, p = s ? Math.round(100 * pkt.a / s) : 50;
+    $("seil").style.background = "linear-gradient(90deg, var(--a) " + p + "%, var(--b) " + p + "%)";
+  }
+  function punkte(team, n) {
+    pkt[team] += n;
+    var el = $(team === "a" ? "pa" : "pb");
+    el.textContent = pkt[team];
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
+
+  function starten() {
+    speicher.seite = seite; speicher.runden = rundenZahl; sichern();
+    var alle = DATEN[seite], offen = (speicher.offen && speicher.offen[seite]) || [];
+    var zuerst = alle.filter(function (w) { return offen.indexOf(w.en) !== -1; });
+    var rest = mischen(alle.filter(function (w) { return offen.indexOf(w.en) === -1; }));
+    stapel = mischen(zuerst).concat(rest).slice(0, rundenZahl);
+    nr = 0; pkt = { a: 0, b: 0 }; niemand = [];
+    $("pa").textContent = "0"; $("pb").textContent = "0"; seil();
+    $("startseite").classList.add("versteckt"); $("ende").classList.add("versteckt");
+    $("nochmal").classList.add("versteckt");
+    $("spiel").classList.remove("versteckt"); $("knoepfe").classList.remove("versteckt");
+    runde();
+  }
+  function runde() {
+    var w = stapel[nr];
+    // Variable Belohnung: etwa jede fünfte Runde zählt doppelt – erst beim Aufdecken der Runde sichtbar
+    wert = Math.random() < 0.2 ? 2 : 1;
+    $("bonus").textContent = wert === 2 ? "⭐ Doppelte Punkte! ⭐" : "";
+    $("runde").textContent = (nr + 1) + " / " + stapel.length;
+    $("frage").textContent = w.de;
+    $("loesung").textContent = "";
+    $("seite").textContent = "SB S. " + seite.replace("-", "–");
+    $("zeigen").classList.remove("versteckt");
+    ["gA", "gAB", "gB", "gKeiner"].forEach(function (id) { $(id).classList.add("versteckt"); });
+  }
+  function zeigen() {
+    $("loesung").textContent = stapel[nr].en;
+    $("zeigen").classList.add("versteckt");
+    ["gA", "gAB", "gB", "gKeiner"].forEach(function (id) { $(id).classList.remove("versteckt"); });
+  }
+  function werten(wer) {
+    if (wer === "a" || wer === "ab") punkte("a", wert);
+    if (wer === "b" || wer === "ab") punkte("b", wert);
+    if (wer === "keiner") niemand.push(stapel[nr]);
+    seil();
+    nr += 1;
+    if (nr < stapel.length) runde(); else ende();
+  }
+  function ende() {
+    speicher.offen = speicher.offen || {};
+    speicher.offen[seite] = niemand.map(function (w) { return w.en; });
+    sichern();
+    $("spiel").classList.add("versteckt"); $("knoepfe").classList.add("versteckt");
+    $("ende").classList.remove("versteckt"); $("nochmal").classList.remove("versteckt");
+    $("sieger").textContent = pkt.a === pkt.b ? "🤝 Unentschieden! " + pkt.a + " : " + pkt.b
+      : (pkt.a > pkt.b ? "🏆 Team Blau gewinnt " : "🏆 Team Orange gewinnt ") + pkt.a + " : " + pkt.b;
+    $("offenListe").innerHTML = niemand.length
+      ? niemand.map(function (w) { return w.de + " → <b>" + w.en + "</b>"; }).join("<br>")
+      : "Keins – stark! 🎉";
+  }
+
+  $("los").onclick = starten;
+  $("zeigen").onclick = zeigen;
+  $("gA").onclick = function () { werten("a"); };
+  $("gB").onclick = function () { werten("b"); };
+  $("gAB").onclick = function () { werten("ab"); };
+  $("gKeiner").onclick = function () { werten("keiner"); };
+  $("neu").onclick = function () {
+    $("ende").classList.add("versteckt"); $("nochmal").classList.add("versteckt");
+    $("startseite").classList.remove("versteckt"); $("runde").textContent = "–"; startseite();
+  };
+  startseite();
+})();
+</script>
+</body>
+</html>
